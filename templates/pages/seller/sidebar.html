@@ -1,0 +1,17 @@
+<div class="list-group">
+    <a href="{% url 'seller_dashboard' %}" class="list-group-item list-group-item-action {% if page_title == 'Analytics' %}active{% endif %}">
+        Analytics
+    </a>
+    <a href="{% url 'seller_product_list' %}" class="list-group-item list-group-item-action {% if page_title == 'Manage Products' %}active{% endif %}">
+        Manage Products
+    </a>
+    <a href="{% url 'seller_order_list' %}" class="list-group-item list-group-item-action {% if page_title == 'View Orders' %}active{% endif %}">
+        View Orders
+    </a>
+    <a href="{% url 'seller_coupon_list' %}" class="list-group-item list-group-item-action {% if page_title == 'Manage Coupons' %}active{% endif %}">
+        Manage Coupons
+    </a>
+    <a href="{% url 'seller_question_list' %}" class="list-group-item list-group-item-action {% if page_title == 'Manage Questions' %}active{% endif %}">
+        Manage Questions
+    </a>
+</div>

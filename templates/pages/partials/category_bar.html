@@ -1,0 +1,23 @@
+<div class="horizontal-scroll-container">
+    <a href="{% url 'homepage' %}" 
+       class="category-chip {% if current_category == 'all' %}active{% endif %}"
+       hx-get="{% url 'homepage' %}"
+       hx-target="#main-content-area"
+       hx-swap="innerHTML"
+       hx-push-url="true"
+       data-slug="all">
+        All
+    </a>
+    
+    {% for category in categories %}
+        <a href="{% url 'homepage' %}?category={{ category.slug }}" 
+           class="category-chip {% if current_category == category.slug %}active{% endif %}"
+           hx-get="{% url 'homepage' %}?category={{ category.slug }}"
+           hx-target="#main-content-area"
+           hx-swap="innerHTML"
+           hx-push-url="{% url 'homepage' %}?category={{ category.slug }}"
+           data-slug="{{ category.slug }}">
+            {{ category.name }}
+        </a>
+    {% endfor %}
+</div>

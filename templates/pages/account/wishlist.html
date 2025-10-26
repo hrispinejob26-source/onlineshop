@@ -1,0 +1,26 @@
+{% extends "account_base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block account_content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>{{ page_title }}</h3>
+    </div>
+    
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form hx-post="{% url 'htmx_create_wishlist' %}" hx-target="#wishlist-container" hx-swap="innerHTML" class="mb-0">
+                {% csrf_token %}
+                <label class="form-label">Create a New Wishlist</label>
+                <div class="input-group">
+                    {{ form.name }}
+                    <button class="btn btn-primary" type="submit">Create List</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="wishlist-container">
+        {% include "pages/partials/wishlist_list.html" %}
+    </div>
+{% endblock %}

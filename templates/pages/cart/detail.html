@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Your Shopping Cart{% endblock %}
+
+{% block content %}
+    <h1>Your Shopping Cart</h1>
+    {% csrf_token %} {# The JS will use this #}
+
+    <div id="empty-cart-message" style="display: {% if not cart.items.all %}block{% else %}none{% endif %};">
+        <div class="alert alert-info" role="alert">
+            Your cart is currently empty. <a href="{% url 'product_list' %}" class="alert-link">Continue shopping</a>.
+        </div>
+    </div>
+
+    <div id="cart-contents" style="display: {% if cart.items.all %}block{% else %}none{% endif %};">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th class="text-center">Quantity</th>
+                        <th class="text-end">Unit Price</th>
+                        <th class="text-end">Total</th>
+                        <th></th> {# Header for the remove button #}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart.items.all %}
+                        {% include "pages/partials/cart_item_row_js.html" %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="row justify-content-end mt-4">
+            <div class="col-md-5">
+                {% include "pages/partials/cart_totals_js.html" %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const updateButtons = document.querySelectorAll('.update-cart-btn');
+    const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+
+    updateButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const itemId = this.dataset.itemId;
+            const action = this.dataset.action;
+            
+            fetch(`/api/cart/update/${itemId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: `action=${action}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                
+                // --- THIS IS THE NEW ERROR CHECK ---
+                if (data.error) {
+                    document.body.dispatchEvent(new CustomEvent('showMessage', {
+                        detail: { value: { message: data.error, tag: 'danger' } }
+                    }));
+                }
+                // --- END NEW CHECK ---
+
+                const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                
+                if (data.removed) {
+                    document.getElementById(`cart-item-${itemId}`).remove();
+                } else {
+                    document.getElementById(`quantity-${itemId}`).value = data.quantity;
+                    document.getElementById(`subtotal-${itemId}`).textContent = `Ksh ${currencyFormatter.format(data.item_subtotal)}`;
+                }
+                
+                document.getElementById('cart-subtotal').textContent = `Ksh ${currencyFormatter.format(data.cart_subtotal)}`;
+                document.getElementById('cart-grandtotal').textContent = `Ksh ${currencyFormatter.format(data.cart_grand_total)}`; 
+
+                if (data.cart_item_count === 0) {
+                    document.getElementById('cart-contents').style.display = 'none';
+                    document.getElementById('empty-cart-message').style.display = 'block';
+                }
+
+                // Update the navbar badge
+                const navbarBadge = document.querySelector('#navbar-cart-link .badge');
+                if (navbarBadge) {
+                    if (data.cart_item_count > 0) {
+                        navbarBadge.textContent = data.cart_item_count;
+                        navbarBadge.style.display = '';
+                    } else {
+                        navbarBadge.style.display = 'none'; 
+                    }
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    });
+});
+</script>
+{% endblock %}

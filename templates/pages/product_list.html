@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}All Products{% endblock %}
+
+{% block content %}
+    <div class="section-bg-light">
+        <div class="container">
+            <h2 class="text-center mb-4">Shop by Category</h2>
+            
+            <div id="category-bar-wrapper" class="horizontal-scroll-container">
+                {% include "pages/partials/category_bar.html" %}
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content-area">
+        <div class="container py-5">
+            <h2 class="mb-4">
+                {% if current_category_name %}
+                    Products in {{ current_category_name }}
+                {% else %}
+                    All Products
+                {% endif %}
+            </h2>
+            
+            <div class="card mb-4">
+                </div>
+
+            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                {% for product in products %}
+                    <div class="col">
+                        {% include "pages/partials/product_card.html" with product=product %}
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <p>No products found matching your criteria.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div> {% endblock %}

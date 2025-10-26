@@ -1,0 +1,80 @@
+{% extends "seller_base.html" %}
+{% load humanize %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>{{ page_title }}</h3>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">Total Revenue</h5>
+                    <p class="card-text fs-2 fw-bold">Ksh {{ total_revenue|floatformat:2|intcomma }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">Items Sold</h5>
+                    <p class="card-text fs-2 fw-bold">{{ total_items_sold|intcomma }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">Total Orders</h5>
+                    <p class="card-text fs-2 fw-bold">{{ total_orders|intcomma }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-lg-7">
+            <h4>Recent Orders</h4>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.order_id }}</td>
+                            <td>{{ order.created_at|date:"M d, Y" }}</td>
+                            <td>{{ order.get_status_display }}</td>
+                            <td class="text-end">Ksh {{ order.final_price|floatformat:2|intcomma }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4">No recent orders found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <h4>Best-Selling Products</h4>
+             <ul class="list-group">
+                {% for product in best_selling_products %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{% url 'product_detail' product.product__slug %}">{{ product.product__name }}</a>
+                        <span class="badge bg-primary rounded-pill">{{ product.total_sold }} sold</span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item">No sales data available yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load humanize %}
+<tr id="cart-item-{{ item.id }}">
+    <td>
+        <div class="d-flex align-items-center">
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width: 60px; height: 60px; object-fit: cover;" class="me-3 rounded">
+            <div><a href="{% url 'product_detail' item.product.slug %}">{{ item.product.name }}</a>{% if item.variant %}<small class="d-block text-muted">{% for attr in item.variant.attributes.all %}{{ attr.value }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>{% endif %}</div>
+        </div>
+    </td>
+    <td class="text-center">
+        <div class="input-group justify-content-center" style="width: 120px;">
+            <button class="btn btn-outline-secondary btn-sm" hx-post="{% url 'htmx_update_cart_item' item.id %}" hx-vals='{"action": "decrease"}'>-</button>
+            <input type="text" class="form-control text-center" value="{{ item.quantity }}" readonly>
+            <button class="btn btn-outline-secondary btn-sm" hx-post="{% url 'htmx_update_cart_item' item.id %}" hx-vals='{"action": "increase"}'>+</button>
+        </div>
+    </td>
+    <td class="text-end">Ksh {{ item.variant.final_price|default:item.product.price|floatformat:2|intcomma }}</td>
+    <td class="text-end">Ksh {{ item.sub_total|floatformat:2|intcomma }}</td>
+</tr>

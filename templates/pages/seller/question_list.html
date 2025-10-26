@@ -1,0 +1,37 @@
+{% extends "seller_base.html" %}
+{% load humanize %}
+
+{% block title %}Manage Questions{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>{{ page_title }}</h3>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="list-group">
+                {% for question in questions %}
+                    <div class="list-group-item">
+                        <p class="mb-1"><strong>Product:</strong> <a href="{% url 'product_detail' question.product.slug %}" target="_blank">{{ question.product.name }}</a></p>
+                        <p><strong>Q:</strong> {{ question.text }}</p>
+                        <small class="text-muted">Asked by {{ question.user.get_full_name }} - {{ question.created_at|timesince }} ago</small>
+                        
+                        {% if question.answer %}
+                            <div class="ms-4 mt-2 p-2 bg-light rounded border-start border-3 border-success">
+                                <p class="mb-1"><strong>Your Answer:</strong> {{ question.answer.text }}</p>
+                            </div>
+                            <a href="{% url 'seller_answer_question' question.id %}" class="btn btn-sm btn-secondary mt-2">Edit Answer</a>
+                        {% else %}
+                             <a href="{% url 'seller_answer_question' question.id %}" class="btn btn-sm btn-primary mt-2">Post Answer</a>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div classs="list-group-item">
+                        <p class="mb-0 text-center p-3">You have no questions on your products yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

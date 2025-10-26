@@ -1,0 +1,40 @@
+# Django Core
+Django
+django-environ
+
+# Database Connector
+psycopg2-binary
+
+# Django REST Framework & API tools
+djangorestframework
+djangorestframework-simplejwt
+drf-nested-routers
+
+# Image Processing
+Pillow
+
+django-filter
+
+stripe
+
+celery 
+redis
+
+django-rest-passwordreset
+django-dirtyfields
+drf-yasg
+celery
+Django
+django-dirtyfields
+django-environ
+django-filter
+django-rest-passwordreset
+djangorestframework
+djangorestframework-simplejwt
+drf-nested-routers
+drf-yasg
+Pillow
+psycopg2-binary
+redis
+stripe
+gunicorn

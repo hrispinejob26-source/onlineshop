@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Confirm & Pay Order #{{ order.order_id }}{% endblock %}
+
+{% block content %}
+    <div class="text-center">
+        <h2>Thank you for your order!</h2>
+        <p class="lead">Your order #{{ order.order_id }} has been placed successfully and is pending payment.</p>
+    </div>
+
+    <div class="row justify-content-center mt-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Order Summary</h4>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Total:</span>
+                        <strong>Ksh {{ order.final_price|floatformat:2|intcomma }}</strong>
+                    </li>
+                </ul>
+                <div class="card-body text-center">
+    <p>Please choose your preferred payment method below.</p>
+    <div class="d-grid gap-2">
+        <button id="stripe-checkout-button" class="btn btn-primary btn-lg">Pay with Card (Stripe)</button>
+        
+        <button type="button" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#mpesaModal">
+            Pay with M-Pesa
+        </button>
+        
+        <form action="{% url 'confirm_pay_on_delivery' order.order_id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-lg w-100">
+                Confirm for Pay on Delivery
+            </button>
+        </form>
+    </div>
+</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="mpesaModal" tabindex="-1" aria-labelledby="mpesaModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="mpesaModalLabel">Pay with M-Pesa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Enter your Safaricom phone number to receive a payment prompt.</p>
+                    <form id="mpesa-form">
+                        <div class="mb-3">
+                            <label for="phone_number" class="form-label">Phone Number (e.g., 2547...)</label>
+                            <input type="tel" class="form-control" id="phone_number" name="phone_number" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Initiate Payment</button>
+                    </form>
+                    <div id="mpesa-feedback" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="https://js.stripe.com/v3/"></script>
+    
+    <script>
+        // Stripe Checkout Logic
+        const stripeCheckoutButton = document.getElementById('stripe-checkout-button');
+        stripeCheckoutButton.addEventListener('click', function () {
+            const stripe = Stripe('{{ stripe_publishable_key }}');
+            fetch(`/api/create-checkout-session/{{ order.order_id }}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.json())
+            .then(session => {
+                if (session.sessionId) {
+                    return stripe.redirectToCheckout({ sessionId: session.sessionId });
+                } else {
+                    alert('Could not initiate payment. Please try again.');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+
+        // M-Pesa Logic
+        const mpesaForm = document.getElementById('mpesa-form');
+        const mpesaFeedback = document.getElementById('mpesa-feedback');
+        mpesaForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const phoneNumber = document.getElementById('phone_number').value;
+            mpesaFeedback.innerHTML = '<p class="text-info">Sending request... Please wait.</p>';
+
+            fetch(`/api/initiate-mpesa-payment/{{ order.order_id }}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ phone_number: phoneNumber })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.ResponseCode === "0") {
+                    mpesaFeedback.innerHTML = '<p class="text-success">Success! Please check your phone and enter your M-Pesa PIN to complete the payment.</p>';
+                } else {
+                    mpesaFeedback.innerHTML = `<p class="text-danger">Error: ${data.errorMessage || 'Could not initiate payment.'}</p>`;
+                }
+            })
+            .catch(error => {
+                mpesaFeedback.innerHTML = '<p class="text-danger">An unexpected error occurred. Please try again.</p>';
+                console.error('Error:', error);
+            });
+        });
+    </script>
+{% endblock %}

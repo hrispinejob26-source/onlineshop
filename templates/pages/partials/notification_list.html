@@ -1,0 +1,16 @@
+{% load humanize %} {# <<< ADD THIS LINE AT THE TOP #}
+
+{% if not notifications %}
+    <p>You have no notifications.</p>
+{% else %}
+    <div class="list-group">
+        {% for notification in notifications %}
+            <a href="{% url 'notification_read_and_redirect' notification.id %}" class="list-group-item list-group-item-action {% if not notification.is_read %}list-group-item-light fw-bold{% endif %}">
+                <div class="d-flex w-100 justify-content-between">
+                    <p class="mb-1">{{ notification.message }}</p>
+                    <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}

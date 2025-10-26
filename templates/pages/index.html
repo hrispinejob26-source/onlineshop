@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}Kenya's Trusted Marketplace{% endblock %}
+
+{% block content %}
+    <div class="section-bg-light">
+        <div class="container">
+            <h2 class="text-center mb-4">Shop by Category</h2>
+            
+            <div class="horizontal-scroll-wrapper">
+                <div class="horizontal-scroll-container" id="category-bar-wrapper">
+                    {% include "pages/partials/category_bar.html" %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="main-content-area">
+        {% include "pages/partials/main_content_area.html" %}
+    </div> 
+    {% endblock %}
+
+{% block extra_scripts %}
+<style>
+/* This CSS block is to allow the new background-colored sections 
+   to go from edge to edge of the browser for a modern look.
+*/
+main.container {
+    padding-left: 0;
+    padding-right: 0;
+    /* Remove top padding to let sections touch the nav */
+    padding-top: 0; 
+}
+/* Tighter padding */
+main.container > .container {
+    padding-left: var(--bs-gutter-x, .75rem);
+    padding-right: var(--bs-gutter-x, .75rem);
+    padding-top: 3rem; 
+    padding-bottom: 3rem;
+}
+/* Tighter padding */
+.container.py-5 {
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+}
+/* Make the first section (category chips) touch the navbar */
+main.container > .section-bg-light:first-child .container {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+}
+</style>
+{% endblock %}

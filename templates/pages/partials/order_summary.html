@@ -1,0 +1,29 @@
+{% load humanize %}
+<ul class="list-group list-group-flush">
+    {% for item in cart.items.all %}
+    <li class="list-group-item d-flex justify-content-between">
+        <span>{{ item.product.name }} (x{{ item.quantity }})</span>
+        <span>Ksh {{ item.sub_total|floatformat:2|intcomma }}</span>
+    </li>
+    {% endfor %}
+    <li class="list-group-item d-flex justify-content-between">
+        <span>Subtotal</span>
+        <span>Ksh {{ cart.sub_total|floatformat:2|intcomma }}</span>
+    </li>
+    {% if cart.coupon %}
+    <li class="list-group-item d-flex justify-content-between text-success">
+        <span>Discount ({{ cart.coupon.code }})</span>
+        <span>-Ksh {{ cart.discount_amount|floatformat:2|intcomma }}</span>
+    </li>
+    {% endif %}
+    {% if cart.shipping_rate %}
+    <li class="list-group-item d-flex justify-content-between">
+        <span>Shipping</span>
+        <span>Ksh {{ cart.shipping_cost|floatformat:2|intcomma }}</span>
+    </li>
+    {% endif %}
+    <li class="list-group-item d-flex justify-content-between fs-5 fw-bold">
+        <strong>Grand Total</strong>
+        <strong>Ksh {{ cart.grand_total|floatformat:2|intcomma }}</strong>
+    </li>
+</ul>

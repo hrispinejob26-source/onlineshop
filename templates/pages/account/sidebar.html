@@ -1,0 +1,6 @@
+<div class="list-group">
+    <a href="{% url 'account_dashboard' %}" class="list-group-item list-group-item-action {% if page_title == 'Order History' %}active{% endif %}">Order History</a>
+    <a href="{% url 'account_addresses' %}" class="list-group-item list-group-item-action {% if page_title == 'My Addresses' %}active{% endif %}">My Addresses</a>
+    <a href="{% url 'wishlist' %}" class="list-group-item list-group-item-action {% if page_title == 'My Wishlists' %}active{% endif %}">My Wishlists</a>
+    <a href="{% url 'profile_settings' %}" class="list-group-item list-group-item-action {% if page_title == 'Profile Settings' %}active{% endif %}">Profile Settings</a>
+</div>

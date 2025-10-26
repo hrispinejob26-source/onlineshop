@@ -1,0 +1,32 @@
+{% extends "seller_base.html" %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>{{ title }}</h3>
+        <a href="{% url 'seller_question_list' %}" class="btn btn-secondary">Back to Questions</a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div classs="card-body p-4">
+            <p><strong>Product:</strong> {{ question.product.name }}</p>
+            <p><strong>Question:</strong> {{ question.text }}</p>
+            <small class="text-muted">Asked by {{ question.user.get_full_name }} - {{ question.created_at|timesince }} ago</small>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" class="mt-4">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_text" class="form-label">Your Answer</label>
+                    <textarea name="text" id="id_text" class="form-control" rows="5">{% if question.answer %}{{ question.answer.text }}{% endif %}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Answer</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% load humanize %}
+{% load static %}
+
+{% if is_filtered %}
+    <div class="container py-5">
+        <h2 class="mb-4">Products in {{ products.0.category.name }}</h2>
+        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+            {% for product in products %}
+                <div class="col">
+                    {% include "pages/partials/product_card.html" with product=product %}
+                </div>
+            {% empty %}
+                <p>No products found in this category.</p>
+            {% endfor %}
+        </div>
+    </div>
+{% else %}
+    {% if featured_product_groups %}
+    <div class="container py-5">
+        <h2 class="text-center mb-4">Featured Products</h2>
+        <div id="featuredProductsCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                {% for group in featured_product_groups %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <div class="row row-cols-1 row-cols-md-4 g-4">
+                        {% for product in group %}
+                            <div class="col">
+                                {% include "pages/partials/product_card.html" with product=product %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="carousel-item active"><p class="text-center">No featured products.</p></div>
+                {% endfor %}
+            </div>
+            {% if featured_product_groups|length > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#featuredProductsCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+            <button class="carousel-control-next" type="button" data-bs-target="#featuredProductsCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="container-fluid section-bg-light spotlight-banner">
+        <div class="container">
+            <div class="row align-items-center text-center text-lg-start">
+                <div class="col-lg-8"><h2 class="fw-bold">Support Local Kenyan Brands</h2><p class="lead">Discover and shop from the best local artisans and businesses.</p></div>
+                <div class="col-lg-4 text-lg-end"><a href="#" class="btn btn-light btn-lg">Explore Local Brands</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="text-center mb-4"><h2>How It Works</h2></div>
+        <div class="row text-center">
+            <div class="col-md-3 mb-3"><div class="card h-100 border-0 bg-transparent"><div class="card-body"><h3 class="fs-2 text-primary">①</h3><h6 class="card-title fw-bold">Browse</h6><p class="card-text">Find products you love from thousands of verified sellers.</p></div></div></div>
+            <div class="col-md-3 mb-3"><div class="card h-100 border-0 bg-transparent"><div class="card-body"><h3 class="fs-2 text-primary">②</h3><h6 class="card-title fw-bold">Purchase</h6><p class="card-text">Pay securely with M-Pesa, Card, or Pay on Delivery.</p></div></div></div>
+            <div class="col-md-3 mb-3"><div class="card h-100 border-0 bg-transparent"><div class="card-body"><h3 class="fs-2 text-primary">③</h3><h6 class="card-title fw-bold">Receive</h6><p class="card-text">Sellers ship your item, and you can track it all the way.</p></div></div></div>
+            <div class="col-md-3 mb-3"><div class="card h-100 border-0 bg-transparent"><div class="card-body"><h3 class="fs-2 text-primary">④</h3><h6 class="card-title fw-bold">Review</h6><p class="card-text">Love your product? Leave a review to help other buyers.</p></div></div></div>
+        </div>
+    </div>
+
+    {% if recently_viewed_products %}
+    <div class="section-bg-light">
+        <div class="container">
+            <h2 class="mb-4">Your Recently Viewed Items</h2>
+            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                {% for product in recently_viewed_products %}
+                    <div class="col">
+                        {% include "pages/partials/product_card.html" with product=product %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="container py-5">
+        <div class="container">
+            <h2 class="mb-4">Newest Arrivals</h2>
+            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                {% for product in products %}
+                    <div class="col">
+                        {% include "pages/partials/product_card.html" with product=product %}
+                    </div>
+                {% empty %}
+                    <p>No new products found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endif %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}  {# <<< THIS IS THE FIX #}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-7">
+        <h2>Shipping Information</h2>
+        <hr>
+        
+        <form method="post" id="checkout-form">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% if form.saved_address.queryset.exists %}
+            <h5>Use a saved address:</h5>
+            {{ form.saved_address }}
+            <h5 class="mt-4">Or enter a new address:</h5>
+            {% else %}
+            <h5>Enter your shipping address:</h5>
+            {% endif %}
+            
+            <div class="form-group mb-2">
+                <label for="id_address_line_1" class="form-label">Address Line 1</label>
+                {{ form.address_line_1 }}
+                {{ form.address_line_1.errors }}
+            </div>
+            <div class.form-group mb-2">
+                <label for="id_address_line_2" class="form-label">Address Line 2 (Optional)</label>
+                {{ form.address_line_2 }}
+            </div>
+            <div class="row">
+                <div class="col-md-6 form-group mb-2">
+                    <label for="id_city" class="form-label">City</label>
+                    {{ form.city }}
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label for="id_postal_code" class="form-label">Postal Code</label>
+                    {{ form.postal_code }}
+                </div>
+            </div>
+             <div class="form-group mb-3">
+                <label for="id_state_province" class="form-label">State/Province</label>
+                {{ form.state_province }}
+            </div>
+
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">Place Order</button>
+            </div>
+        </form>
+
+        <h3 class="mt-4">Shipping Method</h3>
+        <hr>
+        <form action="{% url 'select_shipping' %}" method="post" id="shipping-form" class="mb-4">
+             {% csrf_token %}
+            {% for rate in shipping_rates %}
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="shipping_rate" value="{{ rate.id }}" 
+                       id="rate-{{ rate.id }}" {% if cart.shipping_rate.id == rate.id %}checked{% endif %}
+                       onchange="document.getElementById('shipping-form').submit()">
+                <label class="form-check-label" for="rate-{{ rate.id }}">
+                    {{ rate.zone_name }} ({{ rate.method_name }}) - <strong>Ksh {{ rate.price|floatformat:2 }}</strong>
+                </label>
+            </div>
+            {% empty %}
+            <p>No shipping options available.</p>
+            {% endfor %}
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Order Summary</h3>
+                
+                <div id="order-summary-content">
+                    {% include "pages/partials/order_summary.html" %}
+                </div>
+            </div>
+            <div class="card-footer">
+                <form method="post" hx-post="{% url 'htmx_apply_coupon' %}" hx-target="#order-summary-content" hx-swap="innerHTML">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" name="code" class="form-control" placeholder="Coupon Code" value="{{ cart.coupon.code|default:'' }}">
+                        <button class="btn btn-secondary" type="submit">Apply</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title text-center">Secure Payments Guaranteed</h5>
+                <p class="text-muted text-center small">Your payment information is encrypted and secure.</p>
+                <div class="d-flex justify-content-center align-items-center">
+                    <img src="{% static 'img/mpesa-logo.png' %}" alt="M-Pesa" style="height: 40px;" class="me-3">
+                    <img src="{% static 'img/stripe-logo.png' %}" alt="Stripe" style="height: 40px;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Helper to add a class to our form fields */
+    input[type='text'], input[type='email'], input[type='password'], 
+    input[type='tel'], input[type='number'], select, textarea {
+        display: block;
+        width: 100%;
+        padding: .375rem .75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+    }
+</style>
+{% endblock %}

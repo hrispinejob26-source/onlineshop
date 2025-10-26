@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mb-4">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ product.name }}">
+        {% else %}
+            <img src="{% static 'img/placeholder.png' %}" class="img-fluid rounded shadow-sm" alt="No image available">
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <h2 class="product-detail-title">{{ product.name }}</h2>
+        <p class="mb-3">
+            Sold by: 
+            <a href="{% url 'seller_public_profile' product.seller.id %}" class="product-detail-seller-link">
+                {{ product.seller.get_full_name }}
+            </a>
+            
+            {% if is_seller_verified %}
+            <span class="badge bg-primary" title="This seller has been verified by OnlineShop.">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-patch-check-fill" viewBox="0 0 16 16"><path d="M10.067.87a2.89 2.89 0 0 0-4.134 0l-.622.638-.89-.011a2.89 2.89 0 0 0-2.924 2.924l.01.89-.636.622a2.89 2.89 0 0 0 0 4.134l.637.622-.011.89a2.89 2.89 0 0 0 2.924 2.924l.89-.01.622.636a2.89 2.89 0 0 0 4.134 0l.622-.637.89.011a2.89 2.89 0 0 0 2.924-2.924l-.01-.89.636-.622a2.89 2.89 0 0 0 0-4.134l-.637-.622.011-.89a2.89 2.89 0 0 0-2.924-2.924l-.89.01-.622-.636zm.287 5.984-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7 8.793l2.646-2.647a.5.5 0 0 1 .708.708z"/></svg> Verified
+            </span>
+            {% endif %}
+        </p>
+        
+        <p class="product-detail-price">Ksh {{ product.price|floatformat:2|intcomma }}</p>
+        
+        {% if user.is_authenticated %}
+            <div id="add-to-cart-section">
+                {% include "pages/partials/add_to_cart_form.html" %}
+            </div>
+        {% else %}
+            <div class="d-grid gap-2">
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-success btn-lg">Login to Add to Cart</a>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-danger btn-lg">
+                    ♡ Login to Add to Wishlist
+                </a>
+            </div>
+            <p class="text-center text-muted mt-2">You must be logged in to purchase or save items.</p>
+        {% endif %}
+    </div>
+</div>
+
+<hr class="my-4">
+
+<ul class="nav nav-tabs" id="productTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class_exists="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab">Description</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">Reviews ({{ product.reviews.count }})</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="qa-tab" data-bs-toggle="tab" data-bs-target="#qa" type="button" role="tab">Q&A ({{ product.questions.count }})</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="productTabContent">
+    <div class="tab-pane fade show active p-3" id="description" role="tabpanel">
+        {{ product.description|linebreaks }}
+    </div>
+
+    <div class="tab-pane fade p-3" id="reviews" role="tabpanel">
+        <h4>Customer Reviews</h4>
+        {% if user.is_authenticated %}
+            <form action="{% url 'add_review' product.id %}" method="post" class="mb-4 card p-3 bg-light">
+                {% csrf_token %}
+                <h5>Write a review</h5>
+                {{ review_form.as_p }}
+                <button type="submit" class="btn btn-primary">Submit Review</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to write a review.</p>
+        {% endif %}
+        {% for review in product.reviews.all %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <strong>{{ review.user.get_full_name }}</strong>
+                    <small class_exists="text-muted float-end">{{ review.created_at|timesince }} ago</small>
+                    <p class="mb-1">Rating: {{ review.rating }}/5</p>
+                    <p class="mb-0">{{ review.comment }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <p>No reviews yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="tab-pane fade p-3" id="qa" role="tabpanel">
+        <h4>Questions & Answers</h4>
+        {% if user.is_authenticated %}
+            <form action="{% url 'add_question' product.id %}" method="post" class="mb-4 card p-3 bg-light">
+                {% csrf_token %}
+                <h5>Ask a question</h5>
+                {{ question_form.as_p }}
+                <button type="submit" class="btn btn-primary">Submit Question</button>
+            </form>
+        {% else %}
+             <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to ask a question.</p>
+        {% endif %}
+        {% for question in product.questions.all %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <p><strong>Q: {{ question.text }}</strong></p>
+                    <small class="text-muted">Asked by {{ question.user.get_full_name }} - {{ question.created_at|timesince }} ago</small>
+                    {% if question.answer %}
+                        <div class="ms-4 mt-2 p-2 bg-light rounded border-start border-3 border-primary">
+                            <p class="mb-1"><strong>A: {{ question.answer.text }}</strong></p>
+                            <small class="text-muted">Answered by {{ question.answer.user.get_full_name }} (Seller) - {{ question.answer.created_at|timesince }} ago</small>
+                        </div>
+                    {% else %}
+                        <p class="ms-4 mt-2 text-muted"><em>Awaiting answer from the seller.</em></p>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <p>No questions have been asked yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% if recommended_products %}
+<div class="mt-5">
+    <h2>Customers Also Bought</h2>
+    <hr>
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+        {% for rec_product in recommended_products %}
+            <div class="col">
+                {% include "pages/partials/product_card.html" with product=rec_product %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script>
+    function updateStock(selectElement) {
+        // Find the selected option
+        const selectedOption = selectElement.options[selectElement.selectedIndex];
+        // Get the stock value from its data-stock attribute
+        const stock = parseInt(selectedOption.dataset.stock, 10);
+        
+        const quantityInput = document.getElementById('quantity');
+        const addToCartButton = document.getElementById('add-to-cart-button');
+        const notifyMeButton = document.getElementById('notify-me-button');
+
+        if (stock > 0) {
+            // Item is in stock
+            quantityInput.max = stock;
+            addToCartButton.style.display = 'block';
+            notifyMeButton.style.display = 'none';
+            // Dynamically update the 'hx-vals' on the notify button
+            notifyMeButton.setAttribute('hx-vals', `{"product_id": "{{ product.id }}", "variant_id": "${selectElement.value}"}`);
+        } else {
+            // Item is out of stock
+            quantityInput.max = 0;
+            addToCartButton.style.display = 'none';
+            notifyMeButton.style.display = 'block';
+            // Dynamically update the 'hx-vals' on the notify button
+            notifyMeButton.setAttribute('hx-vals', `{"product_id": "{{ product.id }}", "variant_id": "${selectElement.value}"}`);
+        }
+        
+        if (parseInt(quantityInput.value) > stock) {
+            quantityInput.value = 1;
+        }
+        if (stock === 0) {
+            quantityInput.value = 0;
+        }
+    }
+</script>
+{% endblock %}

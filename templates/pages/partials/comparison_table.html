@@ -1,0 +1,117 @@
+{% load humanize %}
+
+{% if not compare_list.products.all %}
+    <p>You have no products to compare. <a href="{% url 'product_list' %}">Browse products</a>.</p>
+{% else %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover" style="min-width: 700px;">
+            <tbody>
+                <tr class="table-light">
+                    <th class="text-start text-nowrap" style="width: 15%;">Feature</th>
+                    {% for product in compare_list.products.all %}
+                    <td class="text-center">
+                        <strong>{{ product.name }}</strong>
+                        <p class="mb-0 text-muted">Sold by {{ product.seller.get_full_name }}</p>
+                    </td>
+                    {% endfor %}
+                </tr>
+                
+                <tr>
+                    <th scope="row" class="text-start">Image</th>
+                    {% for product in compare_list.products.all %}
+                    <td class="text-center">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 120px; height: 120px; object-fit: cover;">
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <th scope="row" class="text-start">Rating</th>
+                    {% for product in compare_list.products.all %}
+                    <td class="text-center">
+                        {% if product.average_rating > 0 %}
+                        <div class="d-flex align-items-center justify-content-center">
+                            <span class="text-warning">★</span>
+                            <span class="ms-1">{{ product.average_rating|floatformat:1 }}/5.0</span>
+                        </div>
+                        {% else %}
+                        <span class="text-muted">No reviews</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                
+                <tr>
+                    <th scope="row" class="text-start">Price</th>
+                    {% for product in compare_list.products.all %}
+                    <td class="text-center">Ksh {{ product.price|floatformat:2|intcomma }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <th scope="row" class="text-start">Category</th>
+                    {% for product in compare_list.products.all %}
+                    <td class="text-center">{{ product.category.name|default:"N/A" }}</td>
+                    {% endfor %}
+                </tr>
+                
+                <tr>
+                    <th scope="row" class="text-start">Availability</th>
+                    {% for product in compare_list.products.all %}
+                    <td class="text-center">
+                        {% with stock=product.variants.all.0.stock_quantity|default:product.stock_quantity %}
+                            {% if stock > 0 %}
+                                <span class="badge bg-success">In Stock</span>
+                            {% else %}
+                                <span class="badge bg-danger">Out of Stock</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <th scope="row" class="text-start">Description</th>
+                    {% for product in compare_list.products.all %}
+                    <td class="text-start">{{ product.description|truncatewords:30|linebreaks }}</td>
+                    {% endfor %}
+                </tr>
+                
+                <tr>
+                    <th scope="row" class="text-start">Actions</th>
+                    {% for product in compare_list.products.all %}
+                    <td style="padding: 10px;">
+                        <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary btn-sm d-block mb-2">View</a>
+                        
+                        <button class="btn btn-danger btn-sm d-block w-100"
+                                hx-post="{% url 'htmx_remove_from_compare' product.id %}"
+                                hx-target="#comparison-table-container"
+                                hx-swap="innerHTML"
+                                hx-confirm="Are you sure you want to remove this product?"
+                                hx-indicator="#spinner-{{ product.id }}">
+                            Remove
+                            <span id="spinner-{{ product.id }}" class="spinner-border spinner-border-sm htmx-indicator" role="status" style="display: none;">
+                                <span class="visually-hidden">Loading...</span>
+                            </span>
+                        </button>
+                    </td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+
+<style>
+    /* Show the spinner only during the request */
+    .htmx-indicator {
+        display: none;
+    }
+    .htmx-request .htmx-indicator {
+        display: inline-block;
+    }
+    .htmx-request.btn {
+        opacity: 0.7;
+        pointer-events: none;
+    }
+</style>

@@ -1,0 +1,52 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'homepage' %}">OnlineShop</a>
+        
+        <div class="flex-grow-1 mx-lg-3 position-relative">
+            <form action="{% url 'product_list' %}" method="get" class="input-group">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="Search for products, brands..."
+                       hx-get="{% url 'htmx_search_products' %}"
+                       hx-trigger="keyup changed delay:300ms"
+                       hx-target="#search-results"
+                       hx-indicator="#search-spinner">
+                
+                <button class="btn btn-outline-primary" type="submit">
+                    Search
+                    <span id="search-spinner" class="spinner-border spinner-border-sm htmx-indicator" role="status" style="display: none;"></span>
+                </button>
+            </form>
+            <div class="list-group position-absolute w-100" style="z-index: 1050;" id="search-results"></div>
+        </div>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                {% if user.is_authenticated %}
+                    {% if user.role == 'SELLER' %}
+                        <li class="nav-item"><a class="btn btn-primary btn-sm me-2" href="{% url 'seller_dashboard' %}">Seller Dashboard</a></li>
+                    {% else %}
+                        <li class="nav-item"><a class="btn btn-primary btn-sm me-2" href="{% url 'become_a_seller' %}">Become a Seller</a></li>
+                    {% endif %}
+                    {% include "partials/navbar_compare.html" %}
+                    {% include "partials/navbar_cart.html" %}
+                    {% include "partials/navbar_notification_bell.html" %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">{{ user.first_name|default:user.email }}</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'account_dashboard' %}">My Account</a></li>
+                            {% if user.role == 'SELLER' %}<li><a class="dropdown-item" href="{% url 'seller_dashboard' %}">Seller Dashboard</a></li>{% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="btn btn-primary btn-sm me-2" href="{% url 'register' %}?role=SELLER">Sell Now</a></li>
+                    <li classs="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                    <li class="nav-item ms-2"><a class="nav-link" href="{% url 'register' %}">Sign Up</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

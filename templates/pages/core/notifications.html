@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Your Notifications{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Notifications</h1>
+        {% if unread_notifications_count > 0 %}
+            <form hx-post="{% url 'htmx_mark_read' %}"
+                  hx-target="#notification-list-container"
+                  hx-swap="innerHTML">
+                
+                {# This token is ESSENTIAL for the HTMX POST request to work #}
+                {% csrf_token %}
+                
+                <button type="submit" class="btn btn-primary">
+                    Mark all as read
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div id="notification-list-container">
+        {% include "pages/partials/notification_list.html" %}
+    </div>
+{% endblock %}

@@ -1,0 +1,30 @@
+<div class="modal-header">
+    <h5 class="modal-title">Add '{{ product.name }}' to a Wishlist</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <div class="list-group">
+        {% for wishlist in wishlists %}
+            <button type="button" class="list-group-item list-group-item-action"
+                    hx-post="{% url 'htmx_add_to_wishlist' product.id wishlist.id %}"
+                    data-bs-dismiss="modal">
+                {{ wishlist.name }}
+            </button>
+        {% empty %}
+            <p>You have no wishlists yet.</p>
+        {% endfor %}
+    </div>
+    <hr>
+    
+    <form hx-post="{% url 'htmx_create_wishlist_from_modal' %}" hx-swap="none">
+        {% csrf_token %}
+        
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        
+        <label class="form-label">Or create a new one:</label>
+        <div class="input-group">
+            {{ form.name }}
+            <button class="btn btn-primary" type="submit">Create & Add</button>
+        </div>
+    </form>
+</div>

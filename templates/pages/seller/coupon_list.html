@@ -1,0 +1,64 @@
+{% extends "seller_base.html" %}
+{% load humanize %}
+
+{% block title %}Manage Coupons{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>{{ page_title }}</h3>
+        <a href="{% url 'seller_add_coupon' %}" class="btn btn-primary">Create New Coupon</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for coupon in coupons %}
+                        <tr>
+                            <td><strong>{{ coupon.code }}</strong></td>
+                            <td>{{ coupon.get_discount_type_display }}</td>
+                            <td>
+                                {% if coupon.discount_type == 'PERCENTAGE' %}
+                                    {{ coupon.value|floatformat:0 }}%
+                                {% elif coupon.discount_type == 'FIXED' %}
+                                    Ksh {{ coupon.value|floatformat:2|intcomma }}
+                                {% else %}
+                                    {{ coupon.get_discount_type_display }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if coupon.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'seller_edit_coupon' coupon.id %}" class="btn btn-sm btn-secondary">Edit</a>
+                                <form action="{% url 'seller_delete_coupon' coupon.id %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center p-4">You have not created any coupons yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

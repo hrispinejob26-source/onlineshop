@@ -1,0 +1,26 @@
+{% load humanize %}
+<div>
+    <h4>Cart Totals</h4>
+    <ul class="list-group">
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">Ksh {{ cart.sub_total|floatformat:2|intcomma }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Shipping</span>
+            <span>To be calculated at checkout</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Discount</span>
+            <span>To be applied at checkout</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between fs-5">
+            <strong>Estimated Total</strong>
+            <strong id="cart-grandtotal">Ksh {{ cart.sub_total|floatformat:2|intcomma }}</strong>
+        </li>
+    </ul>
+    <div class="d-grid gap-2 mt-3">
+         <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg">Proceed to Checkout</a>
+         <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Continue Shopping</a>
+    </div>
+</div>

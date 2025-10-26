@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Terms & Conditions{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h1 class="mb-4">{{ page_title }}</h1>
+
+            <p class="text-muted">Last Updated: {% now "F j, Y" %}</p>
+
+            <h4 class="mt-5">1. Introduction</h4>
+            <p>Welcome to OnlineShop. These Terms and Conditions govern your use of our website and services. By accessing or using our platform, you agree to be bound by these terms.</p>
+
+            <h4 class="mt-5">2. Accounts and Registration</h4>
+            <p>You must be 18 years or older to create an account. When you register, you agree to provide information that is accurate, complete, and current. You are responsible for safeguarding your password and for any activities or actions under your password.</p>
+            <p><strong>Sellers:</strong> Sellers must complete the seller profile setup and be verified by our team before listing products. Sellers are responsible for the accuracy of their listings, fulfillment of orders, and compliance with all Kenyan laws.</p>
+
+            <h4 class="mt-5">3. Prohibited Items & Conduct</h4>
+            <p>You may not use our platform to sell illegal, counterfeit, or hazardous materials. You may not engage in any activity that is fraudulent, misleading, or harmful to our users or platform.</p>
+
+            <h4 class="mt-5">4. Payments, Fees, and Commissions</h4>
+            <p><strong>Buyers:</strong> You agree to pay the full amount for any purchases made, including shipping costs. Payments can be made via M-Pesa, Stripe, or Pay on Delivery (where available).</p>
+            <p><strong>Sellers:</strong> You agree that OnlineShop will collect all payments on your behalf. We will remit your earnings, minus our agreed-upon commission and any fees (e.g., payment processing, refunds), on a regular payout schedule.</p>
+
+            <h4 class="mt-5">5. Shipping and Delivery</h4>
+            <p>Sellers are responsible for accurately describing their shipping policies, costs, and timelines. OnlineShop is not a logistics provider but a marketplace connecting buyers and sellers.</p>
+            <p>For "Pay on Delivery" orders, failure to accept or pay for the item upon delivery may result in the suspension of your account.</p>
+
+            <h4 class="mt-5">6. Returns and Refunds</h4>
+            <p>Buyers may request a return for items that are damaged, incorrect, or not as described, in accordance with our Return Policy. Sellers agree to be bound by this policy. Refunds will be processed after the returned item has been received and inspected.</p>
+
+            <h4 class="mt-5">7. Limitation of Liability</h4>
+            <p>OnlineShop is a marketplace. We are not liable for any disputes, damages, or losses arising from transactions between buyers and sellers. However, we will provide an audit trail and dispute resolution mechanism to the best of our ability.</p>
+
+            <h4 class="mt-5">8. Governing Law</h4>
+            <p>These terms shall be governed in accordance with the laws of the Republic of Kenya.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

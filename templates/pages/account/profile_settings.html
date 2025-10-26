@@ -1,0 +1,43 @@
+{% extends "account_base.html" %}
+
+{% block title %}Profile Settings{% endblock %}
+
+{% block account_content %}
+    <h3>{{ page_title }}</h3>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <h4>Account Details</h4>
+                <hr>
+                {% for field in user_form %}
+                    <div class="mb-3">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <h4 class="mt-4">Profile Details</h4>
+                <hr>
+                {% for field in profile_form %}
+                    <div class="mb-3">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.profile_picture.value %}
+                            <img src="{{ field.profile_picture.value.url }}" alt="Profile Picture" style="max-height: 100px; margin-top: 10px;">
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary">Update Profile</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
